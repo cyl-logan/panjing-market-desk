@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "date": "2026-12-28",
+  "updated": "2026-12-24",
+  "market": "HKEX",
+  "status": "盘前预案 · 未触发",
+  "basis": "取 12 月 23 日已收盘数据及 12 月 24 日上午可核实的价位。24 日部分行情源的最高价有冲突，MiniMax 采用较低的 261.80 作参考；不把午前报价当最终收盘。下一交易日开盘前重新核对，盘前稿不等于实时买卖信号。",
+  "timeRule": "完整交易日：09:45 后才观察入场；14:45 撤未成交入场单，不再新开；15:45 开始平仓，不等收市竞价。出现停牌、流动性不足或跳价，止损和当天卖出都不保证成交。",
+  "rrRule": "示例按买卖合计 0.40% 估算成本与滑点，要求最不利入场价的净收益／计划风险至少 1.5。0.40% 不是实际费率；手数、券商最低收费、买卖差价和成交滑点会改变结果。",
+  "sources": {
+    "calendar": "https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/HKSCC/2026/ce_HKSCC_CLR_047_2026.pdf#page=3",
+    "fees": "https://www.hkex.com.hk/services/rules-and-forms-and-fees/fees/securities-%28hong-kong%29/trading/transaction?sc_lang=en",
+    "rules": "https://www.hkex.com.hk/Global/Exchange/FAQ/Getting-Started/Overview-of-the-listed-market?sc_lang=en"
+  },
+  "stocks": {
+    "688256": {
+      "name": "寒武纪",
+      "bias": "不适用",
+      "action": "不可当天买入再卖出",
+      "reason": "这是科创板 A 股；新买入的普通 A 股不能当天卖出，不纳入买入当天平仓的策略。",
+      "trigger": "不生成当日买卖计划。",
+      "source": "https://www.hkex.com.hk/Global/Exchange/FAQ/Getting-Started/Overview-of-the-listed-market?sc_lang=en"
+    },
+    "02899": {
+      "name": "紫金矿业",
+      "bias": "中性",
+      "action": "不做",
+      "reason": "25.08 是上午看到的上沿，前一完整日上沿是 25.48。两道关口相距不远，拿这段空间追涨，扣费用后不划算。",
+      "trigger": "先等开盘区间形成。不能有效突破 25.08，或突破后被压回区间，不做。",
+      "source": "https://www.investing.com/equities/zijin-mining-group-historical-data"
+    },
+    "00981": {
+      "name": "中芯国际",
+      "bias": "偏空",
+      "action": "不做多",
+      "reason": "24 日上午下探 43.70，跌破昨日低点 44.30；午前仍没收复 44.30。",
+      "trigger": "44.30 只是一条修复观察线，不是买价。收复 44.94 后才重评，偏空不等于做空。",
+      "source": "https://stockanalysis.com/quote/hkg/0981/history/"
+    },
+    "00100": {
+      "name": "MiniMax",
+      "bias": "偏多",
+      "action": "只等回踩，不追涨",
+      "reason": "24 日上午曾上探 261.80–263.20，两家报的上午高点有差异。用 261.80 作保守止盈参考，249.20 附近作为下沿。",
+      "trigger": "09:45 后，先看 249.20 未失守，再等价格回踩 252.00–252.40 后有 5 分钟线收回入场区、买卖差价收窄；只在区内考虑。直接高开走远或低开失守，不做。",
+      "entry": [
+        252,
+        252.4
+      ],
+      "stop": 249,
+      "target": 261.8,
+      "netRR": 1.9,
+      "source": "https://za.investing.com/equities/minimax-group-inc-historical-data",
+      "verify": "https://stockanalysis.com/quote/hkg/0100/history/"
+    },
+    "02513": {
+      "name": "智谱",
+      "bias": "中性",
+      "action": "不做",
+      "reason": "24 日上午反弹，但 481.60 尚未超过前日的 483.60；与 MiniMax 的走势不能直接类推。",
+      "trigger": "483.60–486.40 是修复观察区，不是入场区。没有新的盘中结构与足够空间，不追。",
+      "source": "https://stockanalysis.com/quote/hkg/2513/history/"
+    },
+    "01801": {
+      "name": "信达生物",
+      "bias": "中性",
+      "action": "不做",
+      "reason": "24 日上午回到 85 附近，但仍没越过前一完整日的 86.80。反弹不等于形成日内买点。",
+      "trigger": "86.80–87.00 为上方观察区。确认不充分或价差太大，不做。",
+      "source": "https://stockanalysis.com/quote/hkg/1801/history/"
+    },
+    "09868": {
+      "name": "小鹏集团",
+      "bias": "中性",
+      "action": "不做",
+      "reason": "24 日上午低见 37.06、之后回到昨日收盘附近，止跌和转强还不是一回事。",
+      "trigger": "先看 38.62 上午高点能否站稳。没出现可落止损的开盘结构，不做。",
+      "source": "https://stockanalysis.com/quote/hkg/9868/history/"
+    }
+  }
+}
