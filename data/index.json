@@ -3,6 +3,10 @@
   "editions": [
     {
       "date": "2026-12-24",
+      "edition": "pm"
+    },
+    {
+      "date": "2026-12-24",
       "edition": "am"
     },
     {
