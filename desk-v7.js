@@ -87,12 +87,31 @@ const vals=actionable?'<div class="metrics"><div><small>考虑入场 / HKD</smal
 const cls=s.bias==='偏多'?'pos':s.bias==='偏空'?'neg':'dim';
 return '<h2>日内交易计划</h2><p class="caption">'+esc(p.date)+' 香港时间 · '+esc(p.status)+'</p><p><strong class="'+cls+'">'+esc(s.bias)+' / '+esc(s.action)+'</strong></p>'+vals+t('为什么',s.reason)+t('什么时候才考虑',s.trigger)+(c==='688256'?'':t('当天结束',p.timeRule))+(actionable?'<p class="caption">'+esc(p.rrRule)+'</p>':'')+'<p><a href="daytrade.html">七股日内计划与适用条件 →</a></p>';
 }
-async function fillDay(c){
-const el=document.querySelector('#daytrade');if(!el)return;try{const x=await fetch('data/daytrade/latest.json',{cache:'no-cache'});if(!x.ok)throw Error('plan');const p=await x.json();const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());el.innerHTML=(p.date+' '+(p.entryCutoff??'14:45'))<=now?'<h2>日内交易计划</h2><p>此期已过期，不作今日依据。</p><p><a href="daytrade.html">查看日内计划</a></p>':dayMarkup(p,c)||'<p>未发布此股的日内计划。</p>';}catch{el.innerHTML='<h2>日内交易计划</h2><p>本期数据暂不可用，不用旧价作买卖点。</p>';}
+async function fillDay(c, archiveDate){
+const el=document.querySelector('#daytrade');if(!el)return;
+if(archiveDate){
+ const say=body=>{el.innerHTML='<h2>日内交易计划</h2><p class="caption">'+esc(archiveDate)+' · 历史档案</p><p>'+esc(body)+'</p>';};
+ try{
+  const response=await fetch('data/daytrade/'+archiveDate+'-review.json',{cache:'no-cache'});
+  if(response.status===404){say('本期尚无可核验的冻结计划，不引用其他日期的计划。');return;}
+  if(!response.ok)throw Error('review');
+  const v=await response.json();
+  if(v?.date!==archiveDate)throw Error('date');
+  if(v.status==='no_plan'){say('本期无冻结日内计划，不补算模拟盈亏。');return;}
+  if(v.status==='closed_market'){say('本期休市，不适用日内计划。');return;}
+  if(!['complete','partial'].includes(v.status)||v.planSnapshot?.date!==archiveDate||v.planRef?.date!==archiveDate||!/^[0-9a-f]{40}$/i.test(v.planRef?.sha??'')){say('本期尚无可核验的冻结计划，不用预案替代原版。');return;}
+  const markup=dayMarkup(v.planSnapshot,c);
+  if(markup)el.innerHTML='<p class="caption">历史冻结原案 · 仅供复盘</p>'+markup;
+  else say('本期冻结原案未列此股。');
+ }catch{say('本期复盘档案暂不可用，不引用其他日期的计划。');}
+ return;
+}
+try{const x=await fetch('data/daytrade/latest.json',{cache:'no-cache'});if(!x.ok)throw Error('plan');const p=await x.json();const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());el.innerHTML=(p.date+' '+(p.entryCutoff??'14:45'))<=now?'<h2>日内交易计划</h2><p>此期已过期，不作今日依据。</p><p><a href="daytrade.html">查看日内计划</a></p>':dayMarkup(p,c)||'<p>未发布此股的日内计划。</p>';}catch{el.innerHTML='<h2>日内交易计划</h2><p>本期数据暂不可用，不用旧价作买卖点。</p>';}
 }
 
 function stock(r,s,rs,series){
-const checkpoint=rs.find(x=>x.edition==='mid'&&x.date===r.date)?.stocks.find(x=>x.code===s.code)?.midday;
+const pinned=q.has('date')||q.has('slot')||r.edition==='mid';
+const checkpoint=r.edition==='am'?null:rs.find(x=>x.edition==='mid'&&x.date===r.date)?.stocks.find(x=>x.code===s.code)?.midday;
 const cut=r.edition==='mid'?([s.dailyAsOf,...rs.filter(x=>x.date<=r.date&&x.edition!=='mid').flatMap(x=>x.stocks.filter(p=>p.code===s.code).map(p=>p.asOf))].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d??'')&&d<r.date).sort().at(-1)):s.asOf;
 const middle=checkpoint?'<section class="panel section" id="midday"><h2>午报：回看早上的决定</h2><p class="caption">'+esc(checkpoint.asOf)+' · '+esc(checkpoint.status)+'</p>'+sc('早报原判断',checkpoint.original)+sc('上午验证',checkpoint.feedback)+sc('下午怎么处理',checkpoint.afternoon)+'</section>':'';
 const m=s.metrics??{}, periods=rs.filter(t=>t.stocks.some(z=>z.code===s.code));
@@ -102,12 +121,12 @@ document.title=s.name+'｜盘镜';
 app.innerHTML=hero(esc(s.code+' / '+s.sector+' / '+s.ccy),esc(s.name),esc(s.headline),scope(r))+
 '<section class="panel" id="daytrade" aria-live="polite"><h2>日内交易计划</h2><p>正在读取计划…</p></section>'+middle+'<div class="grid section"><section class="panel"><h2>价格在哪里</h2>'+ladder(s)+'<div class="metrics">'+tiles.map(([l,v])=>'<div><small>'+l+'</small><b>'+v+'</b></div>').join('')+'</div><p class="caption">上图是研究价位，不是历史价格曲线。</p></section>'+
 '<section class="panel"><h2>判断怎么验证</h2>'+sc('现在看到什么',s.evidence)+sc('出现什么才确认',s.confirm,'good')+sc('怎样算看错',s.invalid,'bad')+'</section></div>'+
-'<section class="panel section"><h2>K 线与成交量</h2>'+(s.code==='688256'?'<p class="caption">站内日线组件。上图行情独立更新，下方 KDJ 固定到本期报告日期。</p><div id="embedded-market"></div>':'<div id="tencent-market"><p class="caption">正在请求腾讯日线行情…</p></div>')+'<div class="daybar" id="daycandle"></div></section><section class="panel section" id="oscillator"><h2>KDJ 与相对成交量</h2><p class="caption">本期尚无可显示的指标序列。</p></section><div class="grid section"><section class="panel"><h2>下一次核对什么</h2>'+sc('基本面验证点',s.nextCheck)+sc('当期事件',s.event)+sc('事后核对', (s.review?.status||'待复核')+'。'+(s.review?.rule||''))+'</section></div>'+
+'<section class="panel section"><h2>K 线与成交量</h2>'+(s.code==='688256'?(pinned?'<p class="caption">历史档案只显示本期截点的指标与已有快照。上交所日线组件不能固定历史截点，因此这里不显示滚动行情。</p><p><a href="stock.html?code=688256">查看最新行情页 →</a></p>':'<p class="caption">站内日线组件独立更新，下方 KDJ 固定到最近一期报告日期。</p><div id="embedded-market"></div>'):'<div id="tencent-market"><p class="caption">正在请求腾讯日线行情…</p></div>')+'<div class="daybar" id="daycandle"></div></section><section class="panel section" id="oscillator"><h2>KDJ 与相对成交量</h2><p class="caption">本期尚无可显示的指标序列。</p></section><div class="grid section"><section class="panel"><h2>下一次核对什么</h2>'+sc('基本面验证点',s.nextCheck)+sc('当期事件',s.event)+sc('事后核对', (s.review?.status||'待复核')+'。'+(s.review?.rule||''))+'</section></div>'+
 '<div class="grid section"><section class="panel"><h2>未来 6–12 个月：三套假设</h2>'+sc('基准',s.base)+sc('偏强',s.bull,'good')+sc('偏弱',s.bear,'bad')+'<p class="caption">不把短线价位当作估值目标。'+(s.sources??[]).map((u,i)=>'<a href="'+url(u)+'">公司／政策来源 '+(i+1)+'</a>').join(' · ')+' · <a href="'+url(s.source)+'">行情来源</a></p></section><section class="panel"><h2>翻这只股票的旧判断</h2><div class="list">'+l+'</div><p><a href="'+path(r)+'">当期 JSON</a> · '+(r.edition!=='mid'||r.hasCsv===true?'<a href="'+path(r,'csv')+'" download>下载指标 CSV</a> · ':'')+'<a href="archive.html">全站档案</a></p></section></div>';
 chartPanel(s,series);
-if(window.PanjingTencent&& (r.edition!=='mid'||cut)) window.PanjingTencent.load({code:s.code,asOf:cut,pinned:q.has('date')||r.edition==='mid'});
-else if(r.edition==='mid'&&!cut){const c=document.querySelector('#tencent-market');if(c)c.textContent='本期午报没有可安全对齐的已收盘日线，不用下午行情回填。';}
-fillDay(s.code);
+if(window.PanjingTencent&&(!pinned||/^\d{4}-\d{2}-\d{2}$/.test(cut??''))) window.PanjingTencent.load({code:s.code,asOf:cut,pinned});
+else if(pinned){const c=document.querySelector('#tencent-market');if(c)c.textContent='本期没有可安全对齐的已收盘日线，不用后续行情回填。';}
+fillDay(s.code,pinned?r.date:null);
 }
 function history(rs){
 app.innerHTML=hero('按期保存 / EDITION ARCHIVE','把旧判断留在现场。','每份早报、午报和晚报独立存档，报告日期和行情日期分开。复核时看旧阈值，不用新结论盖掉原判断。')+'<section class="panel"><div class="ledger"><label>日期 <select id="date"><option value="">全部日期</option>'+[...new Set(rs.map(r=>r.date))].map(d=>'<option>'+d+'</option>').join('')+'</select></label><label>时段 <select id="slot"><option value="">全部时段</option><option value="am">早报</option><option value="mid">午报</option><option value="pm">晚报</option></select></label><label>股票 <select id="name"><option value="">全部标的</option>'+watch.map(([c,n])=>'<option value="'+c+'">'+n+'</option>').join('')+'</select></label></div><div id="entries" class="section"></div></section>';
