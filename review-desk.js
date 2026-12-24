@@ -23,9 +23,9 @@ async function read(){
   else phase='复盘文件缺少锁定的原计划，不据此记盈亏。';
  }
  if(review?.status==='closed_market'||review?.status==='no_plan'){
-  main.innerHTML='<section class="hero"><p class="eyebrow">逐期对账 / SIMULATION</p><h1>'+esc(date)+'：没有可复盘的交易</h1><p>'+esc(review.note)+'</p></section>'+links(date,dates);return;
+  main.innerHTML='<section class="hero"><p class="eyebrow">逐期对账 / SIMULATION</p><h1>'+esc(date)+'：没有可复盘的交易</h1><p>'+esc(review.note)+'</p></section>'+links(date,dates,current?.date);return;
  }
- if(!plan?.stocks){main.innerHTML='<section class="hero"><h1>没有这一天的早报计划</h1><p>不拿盘后价格反填策略。</p></section>'+links(date,dates);return;}
+ if(!plan?.stocks){main.innerHTML='<section class="hero"><h1>没有这一天的早报计划</h1><p>不拿盘后价格反填策略。</p></section>'+links(date,dates,current?.date);return;}
  const rRows=ref?review.records??{}:{};
  const limits={earliestEntry:plan.earliestEntry??'09:45:00',entryCutoff:(plan.entryCutoff??'14:45')+':00',timeExit:plan.timeExit??'15:45:00',closeTime:plan.closeTime??'16:00:00'};
  const rows=Object.entries(plan.stocks).map(([code,p])=>{const q=rRows[code];const verdict=PanjingReview.judge(code,p,q,limits);return {code,p,q,verdict}});
@@ -37,7 +37,7 @@ async function read(){
  '<p class="caption">净收益扣模拟双边费用和滑点，不等于真实账户。未触发、未成交、不适用和无法判定都不计入分母。</p></section>'+
  '<section class="panel section"><h2>逐股核对</h2><div class="scroll"><table class="table"><thead><tr><th>股票</th><th>早报区间 / 止损 / 止盈</th><th>结果</th><th>模拟入场</th><th>模拟退出</th><th>净盈亏 / 每股</th><th>净收益率</th></tr></thead><tbody>'+
  rows.map(({code,p,verdict:v})=>'<tr><td><a href="stock.html?code='+esc(code)+'">'+esc(p.name)+'</a></td><td>'+(Array.isArray(p.entry)?pnum(p.entry[0])+'–'+pnum(p.entry[1])+' / '+pnum(p.stop)+' / '+pnum(p.target):esc(p.action))+'</td><td>'+esc(v.label)+'</td><td>'+fmtFill(v.e)+'</td><td>'+fmtFill(v.x)+'</td><td>'+edge(v.net)+'</td><td>'+(Number.isFinite(v.netPct)?edge(v.netPct)+'%':'—')+'</td></tr>').join('')+'</tbody></table></div>'+rows.map(({p,q,verdict:v})=>'<div class="scenario"><h3>'+esc(p.name)+' · '+esc(v.label)+'</h3><p>'+esc(v.explanation)+(v.costBasis?' · 成本口径：'+esc(v.costBasis):'')+(signedUrl(q?.evidence)?' · <a href="'+signedUrl(q.evidence)+'">证据</a>':'')+'</p></div>').join('')+
- '<p class="caption">'+(ref?'<a href="https://github.com/cyl-logan/panjing-market-desk/blob/'+ref+'/data/daytrade/'+date+'.json">锁定的早报 Git 版本</a>':'<a href="daytrade.html?date='+esc(date)+'">查看这期早报预案</a>')+(review?' · <a href="data/daytrade/'+date+'-review.json">复盘 JSON</a>':'')+'</p></section>'+links(date,dates);
+ '<p class="caption">'+(ref?'<a href="https://github.com/cyl-logan/panjing-market-desk/blob/'+ref+'/data/daytrade/'+date+'.json">锁定的早报 Git 版本</a>':'<a href="daytrade.html?date='+esc(date)+'">查看这期早报预案</a>')+(review?' · <a href="data/daytrade/'+date+'-review.json">复盘 JSON</a>':'')+'</p></section>'+links(date,dates,current?.date);
 }
-function links(date,dates){return '<section class="panel section"><h2>历史对账</h2><p>'+[...new Set([date,...dates])].map(d=>'<a href="review.html?date='+esc(d)+'">'+esc(d)+'</a>').join('　')+'</p></section>'}
+function links(date,dates,latest){return '<section class="panel section"><h2>历史对账</h2><p>'+[...new Set([latest,date,...dates].filter(d=>iso.test(d??'')))].sort().reverse().map(d=>'<a href="review.html?date='+esc(d)+'">'+esc(d)+'</a>').join('　')+'</p></section>'}
 read().catch(()=>{main.textContent='复盘档案暂不可用，不填推测值。'});
