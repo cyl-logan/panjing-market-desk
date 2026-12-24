@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "editions": [
+    {
+      "date": "2026-12-24",
+      "edition": "am"
+    },
+    {
+      "date": "2026-12-23",
+      "edition": "pm"
+    }
+  ]
+}
