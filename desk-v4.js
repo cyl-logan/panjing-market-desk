@@ -73,7 +73,7 @@ function chartPanel(s,extra){
  const widget=document.querySelector('#embedded-market');
  if(widget&&s.code==='688256'){
   const wrap=document.createElement('div');wrap.className='tradingview-widget-container';wrap.style.height='475px';wrap.style.width='100%';const chart=document.createElement('div');chart.className='tradingview-widget-container__widget';chart.style.height='calc(100% - 27px)';const credit=document.createElement('div');credit.className='tradingview-widget-copyright';credit.innerHTML='<a href="https://www.tradingview.com/symbols/SSE-688256/" rel="noopener" target="_blank">TradingView · 上交所日线</a>';wrap.append(chart,credit);
-  const embed=document.createElement('script');embed.type='text/javascript';embed.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';embed.async=true;embed.text=JSON.stringify({autosize:true,symbol:'SSE:688256',interval:'D',timezone:'Asia/Shanghai',theme:'dark',style:'1',locale:'zh_CN',allow_symbol_change:false,hide_volume:false,range:'3M',support_host:'https://www.tradingview.com'});widget.append(wrap);wrap.append(embed);
+  const embed=document.createElement('script');embed.type='text/javascript';embed.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';embed.async=true;embed.text=JSON.stringify({autosize:true,symbol:'SSE:688256',interval:'D',timezone:'Asia/Shanghai',theme:'dark',style:'1',locale:'zh_CN',allow_symbol_change:false,hide_volume:false,support_host:'https://www.tradingview.com'});widget.append(wrap);wrap.append(embed);
  }
 }
 
