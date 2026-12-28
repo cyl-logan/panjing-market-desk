@@ -128,10 +128,35 @@ if(window.PanjingTencent&&(!pinned||/^\d{4}-\d{2}-\d{2}$/.test(cut??''))) window
 else if(pinned){const c=document.querySelector('#tencent-market');if(c)c.textContent='本期没有可安全对齐的已收盘日线，不用后续行情回填。';}
 fillDay(s.code,pinned?r.date:null);
 }
-function history(rs){
+function eveningLedger(r,rs,codeFilter,settled){
+const am=rs.find(x=>x.date===r.date&&x.edition==='am');
+const mid=rs.find(x=>x.date===r.date&&x.edition==='mid');
+const dated=settled?.date===r.date?settled:null;
+const plan=dated?.planSnapshot?.date===r.date&&dated.planRef?.date===r.date&&dated.planRef?.sha&&dated.planSnapshot.release==='am_frozen'?dated.planSnapshot:null;
+const fmtCell=s=>'<td>'+esc(s)+'</td>';
+const rows=watch.filter(([c])=>!codeFilter||c===codeFilter).map(([c,name])=>{
+  const a=am?.stocks.find(s=>s.code===c),m=mid?.stocks.find(s=>s.code===c),e=r.stocks.find(s=>s.code===c);
+  const p=plan?.stocks?.[c],v=dated?.records?.[c],f=e?.middayFollowup;
+  const rules=p?[p.action,p.trigger].filter(Boolean).join('。'):a?[a.headline,a.confirm].filter(Boolean).join('。')+'（早报研究，未在此确认冻结原案）':'未见当日早报记录';
+  const lunch=m?.midday?[m.midday.feedback,f?.asOf,f?.original??m.midday.afternoon].filter(Boolean).join(' '):f?[f.asOf,f.original??f.status].filter(Boolean).join(' '):'未见可对照的当日午报记录';
+  const outcome=e?.evidence??'未见本期个股收盘证据';
+  const result=typeof e?.review==='string'?e.review:[e?.review?.status,e?.review?.rule].filter(Boolean).join('。')||v?.note||(dated?.status==='closed_market'?'休市，不适用':'未见可核验的结果');
+  return '<tr><th scope="row">'+(e?'<a href="'+href(c,r)+'">'+esc(name)+'</a>':esc(name))+'</th>'+fmtCell(rules)+fmtCell(lunch)+fmtCell(outcome)+fmtCell(result)+'</tr>';
+}).join('');
+return '<section aria-label="逐股策略对账"><h4>逐股策略对账</h4><p class="caption">只比较同日早报、午报与收盘证据。观察价不是模拟成交。</p><div class="scroll" tabindex="0" aria-label="七股对账表，可横向滚动"><table style="min-width:850px"><thead><tr><th scope="col">标的</th><th scope="col">早报原判断</th><th scope="col">午报核对与调整</th><th scope="col">收盘验证</th><th scope="col">模拟结果</th></tr></thead><tbody>'+rows+'</tbody></table></div><p><a href="review.html?date='+esc(r.date)+'">查看当日模拟明细</a></p></section>';
+}
+function history(rs,settled){
+const reviews=new Map(settled?.date?[[settled.date,settled]]:[]);
 app.innerHTML=hero('按期保存 / EDITION ARCHIVE','把旧判断留在现场。','每份早报、午报和晚报独立存档，报告日期和行情日期分开。复核时看旧阈值，不用新结论盖掉原判断。')+'<section class="panel"><div class="ledger"><label>日期 <select id="date"><option value="">全部日期</option>'+[...new Set(rs.map(r=>r.date))].map(d=>'<option>'+d+'</option>').join('')+'</select></label><label>时段 <select id="slot"><option value="">全部时段</option><option value="am">早报</option><option value="mid">午报</option><option value="pm">晚报</option></select></label><label>股票 <select id="name"><option value="">全部标的</option>'+watch.map(([c,n])=>'<option value="'+c+'">'+n+'</option>').join('')+'</select></label></div><div id="entries" class="section"></div></section>';
 const get=id=>document.querySelector('#'+id);
-function draw(){const d=get('date').value,t=get('slot').value,n=get('name').value;get('entries').innerHTML=rs.filter(r=>(!d||r.date===d)&&(!t||r.edition===t)&&(!n||r.stocks.some(s=>s.code===n))).map(r=>'<article class="entry"><small>'+scope(r)+'</small><h3>'+esc(r.title)+'</h3><p>'+esc(r.text)+'</p><p class="caption">'+esc(r.coverage)+'</p><p><a href="'+path(r)+'">JSON</a>'+(r.stocks.length&&(r.edition!=='mid'||r.hasCsv===true)?'<a href="'+path(r,'csv')+'" download>下载指标 CSV</a>':'')+(n?'<a href="'+href(n,r)+'">查看该股原判断 →</a>':'')+'</p></article>').join('')||(t==='mid'&&!rs.some(r=>r.edition==='mid')?'<p>首份午报尚未发布。午报会在这里单独归档，不覆盖早报。</p>':'<p>没有符合条件的档案。</p>')}
+function draw(){const d=get('date').value,t=get('slot').value,n=get('name').value;get('entries').innerHTML=rs.filter(r=>(!d||r.date===d)&&(!t||r.edition===t)&&(!n||r.stocks.some(s=>s.code===n))).map(r=>'<article class="entry"><small>'+scope(r)+'</small><h3>'+esc(r.title)+'</h3>'+(r.edition==='pm'?(d?eveningLedger(r,rs,n,reviews.get(r.date)):'<p><a href="archive.html?date='+r.date+'&amp;slot=pm'+(n?'&amp;code='+n:'')+'">查看逐股策略对账 →</a></p>'):'')+'<p>'+esc(r.text)+'</p><p class="caption">'+esc(r.coverage)+'</p><p><a href="'+path(r)+'">JSON</a>'+(r.stocks.length&&(r.edition!=='mid'||r.hasCsv===true)?'<a href="'+path(r,'csv')+'" download>下载指标 CSV</a>':'')+(n?'<a href="'+href(n,r)+'">查看该股原判断 →</a>':'')+'</p></article>').join('')||(t==='mid'&&!rs.some(r=>r.edition==='mid')?'<p>首份午报尚未发布。午报会在这里单独归档，不覆盖早报。</p>':'<p>没有符合条件的档案。</p>');
+if(d&&(!t||t==='pm')&&rs.some(r=>r.date===d&&r.edition==='pm')&&!reviews.has(d)){
+reviews.set(d,null);
+fetch('data/daytrade/'+d+'-review.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(record=>{
+if(record?.date===d){reviews.set(d,record);if(get('date').value===d)draw();}
+});
+}
+}
 if(['am','mid','pm'].includes(q.get('slot')))get('slot').value=q.get('slot');
 if(rs.some(r=>r.date===q.get('date')))get('date').value=q.get('date');
 if(watch.some(([c])=>c===q.get('code')))get('name').value=q.get('code');
@@ -142,7 +167,11 @@ const index=await fetch('data/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)
 const entries=index.editions.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&['am','mid','pm'].includes(x.edition)).sort((a,b)=>rank(b).localeCompare(rank(a)));
 const rs=(await Promise.all(entries.map(x=>fetch(path(x),{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)))).filter(valid);
 if(!rs.length)throw Error('editions');
-if(page==='archive')return history(rs);
+if(page==='archive'){
+const date=q.get('date'),slot=q.get('slot');
+const settled=/^\d{4}-\d{2}-\d{2}$/.test(date??'')&&(!slot||slot==='pm')?await fetch('data/daytrade/'+date+'-review.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null):null;
+return history(rs,settled);
+}
 if(page==='stock'){
 if(!watch.some(x=>x[0]===code)){app.innerHTML=hero('选择标的','未找到股票','请从上方七个股票标签进入。');return}
 const r=rs.find(x=>(!q.has('date')||x.date===q.get('date'))&&(!q.has('slot')||x.edition===q.get('slot'))&&x.stocks.some(s=>s.code===code));
