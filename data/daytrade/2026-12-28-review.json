@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "date": "2026-12-28",
+  "status": "complete",
+  "note": "港沪正常开市。早报08:48:36 HKT验读，六港股正式原案无入场候选；寒武纪T+1不适用。午报13:19:00 HKT首次公开验读，只复核上午并保留观察，不增加执行条件。不计模拟盈亏或打平，观察线越过不等于触发订单。",
+  "planRef": {
+    "date": "2026-12-28",
+    "sha": "0874f743ea6ff7adee9bdda87e32a712111bb0b4"
+  },
+  "planSnapshot": {
+    "schema": 1,
+    "date": "2026-12-28",
+    "updated": "2026-12-28",
+    "market": "HKEX",
+    "hkSession": "full",
+    "release": "am_frozen",
+    "entryCutoff": "14:45",
+    "status": "当日原案 · 七股不设执行候选",
+    "basis": "节后首个正常场次；六港股使用12月24日半日、沪市使用12月25日完整场。当前正式版取代12月24日节前预览。没有满足结构和净收益风险要求的入场候选，观察价位不算模拟触发。",
+    "timeRule": "港股正常场次：09:45后观察，午休不新开，14:45为研究停止新开上限，15:45开始检查退出；本期无候选，不安排任何开仓或平仓。",
+    "rrRule": "观察示例按入场参考价0.40%估算双边费用及滑点，净收益／含成本风险至少1.5。不是实际费率，也不是成交保证。",
+    "sources": {
+      "calendar": "https://www.hkex.com.hk/News/HKEX-Calendar?sc_lang=zh-HK",
+      "quotes": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261224e.htm",
+      "fees": "https://www.hkex.com.hk/services/rules-and-forms-and-fees/fees/securities-%28hong-kong%29/trading/transaction?sc_lang=en",
+      "rules": "https://www.sse.com.cn/disclosure/dealinstruc/closed/"
+    },
+    "stocks": {
+      "688256": {
+        "name": "寒武纪",
+        "bias": "不适用",
+        "action": "不适用",
+        "reason": "A股T+1，不生成买入当天卖出方案。865与900.99按相对科创50表现复核。",
+        "trigger": "先看收回865及相对科创50改善，900.99才确认进一步修复；844以下且收不回为进一步走弱。A股T+1，只做研究观察。",
+        "source": "https://cn.investing.com/equities/cambricon-technologies-corp-ltd-historical-data"
+      },
+      "02899": {
+        "name": "紫金矿业",
+        "bias": "中性",
+        "action": "不做，仅观察",
+        "reason": "逐一验证铜、金方向。24.40–25.48是观察区而非入场区；在没有复市同口径成交确认前不预设追涨。",
+        "trigger": "若金铜不同向，分别核对驱动；股价收过25.48、同口径量跟上才确认上破，24.40–25.48先按区间，收破24.40取消修复。",
+        "source": "https://web.ifzq.gtimg.cn/appstock/app/hkfqkline/get?_var=kline_dayqfq&param=hk02899,day,,,145,qfq"
+      },
+      "00981": {
+        "name": "中芯国际",
+        "bias": "偏弱",
+        "action": "不做，仅观察",
+        "reason": "先收复44.30，再检验44.94和相对强弱。低动能不是做多信号；43.70失守且收不回则弱势延续。",
+        "trigger": "44.30只是第一道修复线；越过44.94且相对恒科或同业改善才重评。43.70–44.94先按整理，守不住43.70仍偏弱。",
+        "source": "https://web.ifzq.gtimg.cn/appstock/app/hkfqkline/get?_var=kline_dayqfq&param=hk00981,day,,,145,qfq"
+      },
+      "00100": {
+        "name": "MiniMax",
+        "bias": "偏强观察",
+        "action": "不做，仅观察",
+        "reason": "256.40及263.80只做观察；若以256.40为参考、249.20为结构失效点、263.80为上沿，按0.40%成本示例净收益风险约0.77倍，低于1.5倍。更低价位的旧预览并非当日锁定条件。无模拟入场、止损或止盈。",
+        "trigger": "复市优先确认256.40，测试263.80后需要量和回踩；跌回249.20下方视为节前突破失败，不能把旧预览当成当日方案。",
+        "source": "https://news.mysteel.com/a/26122516/16CDA0C5D026BB72.html"
+      },
+      "02513": {
+        "name": "智谱",
+        "bias": "中性",
+        "action": "不做，仅观察",
+        "reason": "483.60–486.40待验证，未重新站稳不预设做多；失守458.20观察452.60。",
+        "trigger": "483.60–486.40突破后守住才确认；458.20以上未突破前先按宽区间；失守458.20再看452.60。",
+        "source": "https://web.ifzq.gtimg.cn/appstock/app/hkfqkline/get?_var=kline_dayqfq&param=hk02513,day,,,145,qfq"
+      },
+      "01801": {
+        "name": "信达生物",
+        "bias": "中性偏弱",
+        "action": "不做，仅观察",
+        "reason": "86.80–87.00及生科相对表现需同时改善；84.05失守则不把弱势反弹当修复。",
+        "trigger": "86.80–87.00收上并跑赢生科才验证修复；84.05–86.80内仍观察，收破84.05撤销修复。",
+        "source": "https://web.ifzq.gtimg.cn/appstock/app/hkfqkline/get?_var=kline_dayqfq&param=hk01801,day,,,145,qfq"
+      },
+      "09868": {
+        "name": "小鹏集团",
+        "bias": "偏强观察",
+        "action": "不做，仅观察",
+        "reason": "观察38.34回踩和39.68前高，超过20日线约2 ATR，不以跳空本身作追涨依据；37.06失守再重估。",
+        "trigger": "38.34回踩守住后才看39.68与40.20；在37.06–39.68间没有新突破确认，收破37.06则原修复假设不成立。",
+        "source": "https://web.ifzq.gtimg.cn/appstock/app/hkfqkline/get?_var=kline_dayqfq&param=hk09868,day,,,145,qfq"
+      }
+    }
+  },
+  "records": {},
+  "amVerifiedAt": "2026-12-28T08:48:36+08:00",
+  "midVerifiedAt": "2026-12-28T13:19:00+08:00",
+  "midRef": {
+    "date": "2026-12-28",
+    "sha": "f5fbcb10250dfcbc08a3be240f46923ab88ce4f5"
+  }
+}
