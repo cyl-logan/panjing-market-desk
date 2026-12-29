@@ -89,7 +89,7 @@ return '<h2>日内交易计划</h2><p class="caption">'+esc(p.date)+' 香港时�
 }
 async function fillDay(c, archiveDate){
 const el=document.querySelector('#daytrade');if(!el)return;
-if(archiveDate){
+if(!/^\d{4}-\d{2}-\d{2}$/.test(archiveDate??'')){el.textContent='报告日期无法核验，不显示日内计划。';return;}
  const say=body=>{el.innerHTML='<h2>日内交易计划</h2><p class="caption">'+esc(archiveDate)+' · 当期记录</p><p>'+esc(body)+'</p>';};
  const load=async kind=>{try{const x=await fetch('data/daytrade/'+archiveDate+'-'+kind+'.json',{cache:'no-cache'});if(!x.ok)return {status:x.status};const data=await x.json();return {status:200,data};}catch{return {status:0};}};
  const matches=v=>v?.date===archiveDate&&v.planSnapshot?.date===archiveDate&&v.planRef?.date===archiveDate&&/^[0-9a-f]{40}$/i.test(v.planRef?.sha??'');
@@ -105,9 +105,6 @@ if(archiveDate){
   show(w,'当日早报冻结原案 · '+at.slice(11,16)+' 香港时间已验读 · 午报调整另列');return;
  }
  say(review.status===404&&release.status===404?'本期尚无可核验的冻结计划，不引用其他日期的计划。':'本期冻结原案未核实或暂不可用，不用预案替代。');
- return;
-}
-try{const x=await fetch('data/daytrade/latest.json',{cache:'no-cache'});if(!x.ok)throw Error('plan');const p=await x.json();const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());el.innerHTML=(p.date+' '+(p.entryCutoff??'14:45'))<=now?'<h2>日内交易计划</h2><p>此期已过期，不作今日依据。</p><p><a href="daytrade.html">查看日内计划</a></p>':dayMarkup(p,c)||'<p>未发布此股的日内计划。</p>';}catch{el.innerHTML='<h2>日内交易计划</h2><p>本期数据暂不可用，不用旧价作买卖点。</p>';}
 }
 
 function stock(r,s,rs,series){
@@ -127,7 +124,7 @@ app.innerHTML=hero(esc(s.code+' / '+s.sector+' / '+s.ccy),esc(s.name),esc(s.head
 chartPanel(s,series);
 if(window.PanjingTencent&&(!pinned||/^\d{4}-\d{2}-\d{2}$/.test(cut??''))) window.PanjingTencent.load({code:s.code,asOf:cut,pinned});
 else if(pinned){const c=document.querySelector('#tencent-market');if(c)c.textContent='本期没有可安全对齐的已收盘日线，不用后续行情回填。';}
-fillDay(s.code,(pinned||r.edition==='am')?r.date:null);
+fillDay(s.code,r.date);
 }
 function history(rs){
 app.innerHTML=hero('按期保存 / EDITION ARCHIVE','把旧判断留在现场。','每份早报、午报和晚报独立存档，报告日期和行情日期分开。复核时看旧阈值，不用新结论盖掉原判断。')+'<section class="panel"><div class="ledger"><label>日期 <select id="date"><option value="">全部日期</option>'+[...new Set(rs.map(r=>r.date))].map(d=>'<option>'+d+'</option>').join('')+'</select></label><label>时段 <select id="slot"><option value="">全部时段</option><option value="am">早报</option><option value="mid">午报</option><option value="pm">晚报</option></select></label><label>股票 <select id="name"><option value="">全部标的</option>'+watch.map(([c,n])=>'<option value="'+c+'">'+n+'</option>').join('')+'</select></label></div><div id="entries" class="section"></div></section>';
