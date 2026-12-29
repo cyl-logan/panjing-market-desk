@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "date": "2026-12-29",
+  "updated": "2026-12-29",
+  "market": "HKEX",
+  "hkSession": "full",
+  "release": "am_frozen",
+  "entryCutoff": "14:45",
+  "status": "当日原案 · 六港股不做，寒武纪不适用",
+  "basis": "12月28日港沪全日收盘与12月29日盘前公开信息。开盘确认、量价和收益风险证据不足，观察价不算模拟订单。",
+  "timeRule": "港股正常场次：09:45后观察，午休不新开，14:45为研究停止新开上限，15:45开始检查退出；本期无候选，不安排任何开仓或平仓。",
+  "rrRule": "观察示例按入场参考价0.40%估算双边费用及滑点，净收益／含成本风险至少1.5。不是实际费率，也不是成交保证。",
+  "sources": {
+    "calendar": "https://www.hkex.com.hk/News/HKEX-Calendar?defaultdate=2026-12-29&sc_lang=en",
+    "quotes": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261228e.htm",
+    "fees": "https://www.hkex.com.hk/services/rules-and-forms-and-fees/fees/securities-%28hong-kong%29/trading/transaction?sc_lang=en",
+    "rules": "https://www.sse.com.cn/disclosure/dealinstruc/closed/"
+  },
+  "stocks": {
+    "688256": {
+      "name": "寒武纪",
+      "bias": "不适用",
+      "action": "不适用",
+      "reason": "A股T+1；不提供当天买入当天卖出的方案。",
+      "trigger": "839.98是昨收观察线，非支撑确认；先收回844，再看865及相对科创50强弱是否改善。",
+      "source": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688256,day,,2026-12-28,180,qfq"
+    },
+    "02899": {
+      "name": "紫金矿业",
+      "bias": "偏弱",
+      "action": "不做，仅观察",
+      "reason": "隔夜现货黄金与纽约铜走低，增加矿股反弹阻力；两种商品分别核对，不用金价替代铜。 无已验证的可执行入场结构。",
+      "trigger": "先收回24.40、相对同业跌幅收窄，才看24.94。24.16以下未收回则偏弱延续。",
+      "source": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261228e.htm"
+    },
+    "00981": {
+      "name": "中芯国际",
+      "bias": "偏弱",
+      "action": "不做，仅观察",
+      "reason": "上一场放量跑输恒科，RSI约28，超卖读数不能单独确认见底。海外政策先看生效文本及产品范围，不从新闻标题重估营收。 无已验证的可执行入场结构。",
+      "trigger": "41.24下方不算企稳；先看43.70与相对恒科改善，再看44.10。",
+      "source": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261228e.htm"
+    },
+    "00100": {
+      "name": "MiniMax",
+      "bias": "偏弱",
+      "action": "不做，仅观察",
+      "reason": "昨日跌约11%，仍高于20日线，日内破位与中期均线状态不能混为一谈。 无已验证的可执行入场结构。",
+      "trigger": "218.20下方继续偏弱；能收回249.20才观察256.40，未收回先按高波动盘整或续弱。",
+      "source": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261228e.htm"
+    },
+    "02513": {
+      "name": "智谱",
+      "bias": "偏弱",
+      "action": "不做，仅观察",
+      "reason": "昨收贴近区间低位，跌约19.3%，显著跑输恒科；不要把大幅波动当作公司利润预警。 无已验证的可执行入场结构。",
+      "trigger": "378.80若再失守且反抽不回，偏弱延续；站回约418.61（上日20日线）再观察452.60。",
+      "source": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261228e.htm"
+    },
+    "01801": {
+      "name": "信达生物",
+      "bias": "偏弱",
+      "action": "不做，仅观察",
+      "reason": "IB1302眼科上市申请获受理并非获批；短线仍先看上日放量破位能否修复。 无已验证的可执行入场结构。",
+      "trigger": "80.70失守且收不回为继续偏弱；84.05收复且相对生科改善才看86.80。",
+      "source": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261228e.htm"
+    },
+    "09868": {
+      "name": "小鹏集团",
+      "bias": "偏弱",
+      "action": "不做，仅观察",
+      "reason": "隔夜小鹏美股收跌约5.82%，只作风险偏好提示；不换算成H股开盘或成交价。 无已验证的可执行入场结构。",
+      "trigger": "35.84以下且收不回为续弱；收复37.06并跑赢同业，才看38.34。",
+      "source": "https://www.hkex.com.hk/eng/stat/smstat/dayquot/d261228e.htm"
+    }
+  }
+}
